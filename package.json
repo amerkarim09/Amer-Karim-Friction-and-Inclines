@@ -1,0 +1,12 @@
+{
+  "name": "amer-karim-friction",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Friction and inclines: normal force, friction, sliding on a slope, the angle of repose and stopping distances, by Amer Karim",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "author": "Amer Karim"
+}

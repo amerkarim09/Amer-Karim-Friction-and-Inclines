@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Friction and Inclines</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b;--ok:#1c7c54}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.yes{color:var(--ok);font-weight:700}
+.no{color:var(--warn);font-weight:700}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Friction and Inclines</h1>
+  <p>قوة الاحتكاك، الميل، زاوية بداية الحركة، ومسافة التوقف</p>
+</header>
+<main>
+<section>
+  <h2>1) القوة العمودية والاحتكاك</h2>
+  <div class="grid">
+    <div><label for="m1">الكتلة m (kg)</label><input id="m1" value="10"></div>
+    <div><label for="a1">زاوية الميل (°)</label><input id="a1" value="30"></div>
+    <div><label for="k1">معامل الاحتكاك μ</label><input id="k1" value="0.2"></div>
+    <div><label for="g1">g (m/s²)</label><input id="g1" value="9.8"></div>
+  </div>
+  <p class="hint">على أرض مستوية N = m g، وعلى ميل N = m g cos A، والمركبة اللي بتسحب لتحت الميل = m g sin A.</p>
+  <p style="margin-top:12px"><button onclick="runForces()">احسب القوى</button></p>
+  <div id="fout"></div>
+</section>
+
+<section>
+  <h2>2) هل الجسم هيتزحلق؟</h2>
+  <div class="grid">
+    <div><label for="m2">الكتلة (kg)</label><input id="m2" value="10"></div>
+    <div><label for="a2">زاوية الميل (°)</label><input id="a2" value="30"></div>
+    <div><label for="s2">معامل الاحتكاك الساكن</label><input id="s2" value="0.2"></div>
+  </div>
+  <p class="hint">لو مركبة الوزن على الميل أكبر من أقصى احتكاك ساكن، الجسم يبدأ يتحرك.</p>
+  <p style="margin-top:12px"><button onclick="runSlide()">احسب</button></p>
+  <div id="sout"></div>
+</section>
+
+<section>
+  <h2>3) التسارع على الميل والدفع لأعلى</h2>
+  <div class="grid">
+    <div><label for="m3">الكتلة (kg)</label><input id="m3" value="10"></div>
+    <div><label for="a3">زاوية الميل (°)</label><input id="a3" value="30"></div>
+    <div><label for="k3">معامل الاحتكاك الحركي</label><input id="k3" value="0.2"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runAccel()">احسب</button></p>
+  <div id="aout"></div>
+</section>
+
+<section>
+  <h2>4) زاوية بداية الحركة ومسافة التوقف</h2>
+  <div class="grid">
+    <div><label for="s4">معامل الاحتكاك الساكن</label><input id="s4" value="0.5"></div>
+    <div><label for="v4">السرعة (m/s)</label><input id="v4" value="10"></div>
+    <div><label for="k4">معامل الاحتكاك الحركي</label><input id="k4" value="0.5"></div>
+  </div>
+  <p class="hint">زاوية بداية الحركة tan A = μ، ومسافة التوقف = v² / (2 μ g).</p>
+  <p style="margin-top:12px"><button onclick="runStop()">احسب</button></p>
+  <div id="tout"></div>
+</section>
+<footer>Amer Karim · الاحتكاك والميول · g = 9.8 m/s²</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function row(t, v) { return '<tr><th>' + t + '</th><td class="num">' + v + '</td></tr>'; }
+function show(id, rows) { document.getElementById(id).innerHTML = '<table>' + rows.join('') + '</table>'; }
+function fail(id, e) { document.getElementById(id).innerHTML = '<p class="err">' + e.message + '</p>'; }
+function num(x) { var n = Number(x); if (n !== 0 && Math.abs(n) < 1e-4) return n.toExponential(3); return n.toLocaleString('en-US', { maximumFractionDigits: 3 }); }
+function v(id) { return document.getElementById(id).value; }
+
+function runForces() {
+  try {
+    show('fout', [
+      row('الوزن m g', num(Friction.normalFlat(v('m1'), v('g1'))) + ' N'),
+      row('القوة العمودية على الميل', num(Friction.normalIncline(v('m1'), v('a1'), v('g1'))) + ' N'),
+      row('المركبة لتحت الميل m g sin A', num(Friction.downSlope(v('m1'), v('a1'), v('g1'))) + ' N'),
+      row('قوة الاحتكاك', num(Friction.frictionForce(v('k1'), Friction.normalIncline(v('m1'), v('a1'), v('g1')))) + ' N')
+    ]);
+  } catch (e) { fail('fout', e); }
+}
+
+function runSlide() {
+  try {
+    var sliding = Friction.slides(v('m2'), v('a2'), v('s2'));
+    show('sout', [
+      row('المركبة لتحت الميل', num(Friction.downSlope(v('m2'), v('a2'))) + ' N'),
+      row('أقصى احتكاك ساكن', num(Friction.maxStatic(v('m2'), v('a2'), v('s2'))) + ' N'),
+      row('النتيجة', sliding ? '<span class="yes">هيتزحلق</span>' : '<span class="no">هيفضل ثابت</span>')
+    ]);
+  } catch (e) { fail('sout', e); }
+}
+
+function runAccel() {
+  try {
+    show('aout', [
+      row('القوة المحصلة على الميل', num(Friction.netOnIncline(v('m3'), v('a3'), v('k3'))) + ' N'),
+      row('التسارع', num(Friction.accelerationOnIncline(v('m3'), v('a3'), v('k3'))) + ' m/s²'),
+      row('الدفع اللازم لطلوع الميل بسرعة ثابتة', num(Friction.pushUpIncline(v('m3'), v('a3'), v('k3'))) + ' N')
+    ]);
+  } catch (e) { fail('aout', e); }
+}
+
+function runStop() {
+  try {
+    show('tout', [
+      row('زاوية بداية الحركة', num(Friction.angleOfRepose(v('s4'))) + '°'),
+      row('مسافة التوقف', num(Friction.stoppingDistance(v('v4'), v('k4'))) + ' m')
+    ]);
+  } catch (e) { fail('tout', e); }
+}
+</script>
+</html>
